@@ -1,71 +1,56 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&pause=1200&color=00F2FE&center=true&vCenter=true&width=520&lines=Surround+X+%F0%9F%8E%A7;Learning+%26+Building+5.1+Audio;Experimenting+with+Sound+DSP" alt="Surround X Animated Header" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:0284c7,100:f97316&height=130&section=header&text=Surround%20X&fontSize=30&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=5.1%20Surround%20Sound%20Upmixer%20%E2%80%A2%20Learning%20%26%20Building&descAlignY=62&descSize=13" width="100%" />
+
+<a href="https://git.io/typing-svg">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=15&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=460&lines=Discrete+5.1+Audio+%E2%80%A2+FL+FR+C+LFE+SL+SR;Exploring+Web+Audio%2C+DSP+%26+Cross-Platform+Apps;Built+While+Learning+%26+Experimenting" alt="Typing SVG" />
+</a>
 
 <br/>
 
-[![Status](https://img.shields.io/badge/Status-Learning%20%26%20Building-00f2fe?style=for-the-badge&logo=github&logoColor=000)](https://github.com)
-[![Audio](https://img.shields.io/badge/Audio-5.1%20Surround-f97316?style=for-the-badge&logo=soundcharts&logoColor=fff)](../../releases)
-[![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20Windows-8b5cf6?style=for-the-badge&logo=android&logoColor=fff)](../../releases)
-
-<br/>
-
-<svg width="420" height="56" viewBox="0 0 420 56" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="420" height="56" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-  <g fill="#00f2fe">
-    <rect x="35" y="16" width="6" height="24" rx="3">
-      <animate attributeName="height" values="10;32;14;28;10" dur="1.2s" repeatCount="indefinite"/>
-      <animate attributeName="y" values="23;12;21;14;23" dur="1.2s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="52" y="12" width="6" height="32" rx="3">
-      <animate attributeName="height" values="28;12;34;16;28" dur="1.0s" repeatCount="indefinite"/>
-      <animate attributeName="y" values="14;22;11;20;14" dur="1.0s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="69" y="18" width="6" height="20" rx="3" fill="#f97316">
-      <animate attributeName="height" values="14;34;12;30;14" dur="1.3s" repeatCount="indefinite"/>
-      <animate attributeName="y" values="21;11;22;13;21" dur="1.3s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="86" y="14" width="6" height="28" rx="3" fill="#8b5cf6">
-      <animate attributeName="height" values="24;10;30;14;24" dur="0.95s" repeatCount="indefinite"/>
-      <animate attributeName="y" values="16;23;13;21;16" dur="0.95s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="103" y="18" width="6" height="20" rx="3">
-      <animate attributeName="height" values="12;28;16;26;12" dur="1.15s" repeatCount="indefinite"/>
-      <animate attributeName="y" values="22;14;20;15;22" dur="1.15s" repeatCount="indefinite"/>
-    </rect>
-  </g>
-  <text x="132" y="33" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="600">
-    5.1 CHANNEL PULSE • FL FR C LFE SL SR
-  </text>
-</svg>
+[![Status](https://img.shields.io/badge/Status-Learning%20%26%20Building-0ea5e9?style=flat-square&logo=sparkles&logoColor=white)](../../releases)
+[![Channels](https://img.shields.io/badge/Audio-5.1%20Discrete-f97316?style=flat-square&logo=dolby&logoColor=white)](../../releases)
+[![Android](https://img.shields.io/badge/Android-APK-22c55e?style=flat-square&logo=android&logoColor=white)](../../releases)
+[![Windows](https://img.shields.io/badge/Windows-EXE-6366f1?style=flat-square&logo=windows&logoColor=white)](../../releases)
 
 </div>
 
 ---
 
 ### 👋 About This Project
-I am currently learning software development and experimenting with creative audio & web projects. **Surround X** is one of my personal builds created to explore **5.1 surround sound separation** (`FL, FR, C, LFE, SL, SR`), fast audio conversion, and cross-platform apps.
+I'm currently learning software development and building experimental audio & web projects along the way. **Surround X** is a personal build exploring real-time **5.1 surround sound separation**, background media conversion, and cross-platform packaging for mobile and desktop.
 
 ---
 
-### ✨ What's Inside
-* 🔊 **5.1 Surround Upmixing** — Discrete channel routing (`FL`, `FR`, `C`, `LFE`, `SL`, `SR`).
-* ⚡ **Fast Conversion Engine** — Background audio processing with real-time progress.
-* 🔔 **Smart System Alerts** — Clean status bar notifications when conversions finish.
-* 📱 **Multi-Platform** — Designed for Web, Android, and Windows.
+### ✨ Highlights
+
+| Feature | What It Does |
+| :--- | :--- |
+| 🔊 **5.1 Channel Separation** | Splits audio into **FL, FR, C, LFE, SL, SR** discrete channels |
+| ⚡ **Fast Conversion** | Background audio processing with smooth progress tracking |
+| 🔔 **System Bar Alerts** | Clean OS-level status bar notifications on completion |
+| 📱 **Cross-Platform** | Packaged for **Web**, **Android (APK)**, and **Windows (EXE)** |
 
 ---
 
 ### 🛠️ Built With
-* **Gemini** & **Google AI Studio**
-* **TypeScript / Web Audio / DSP**
-* **Capacitor** (Android Build)
-* **GitHub Actions** (Automated Builds & Releases)
+
+<div align="center">
+
+![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Google AI Studio](https://img.shields.io/badge/Google%20AI%20Studio-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor-119EFF?style=for-the-badge&logo=capacitor&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
 
 ---
 
 <div align="center">
 
-<sub>🚀 Built while learning & creating with Gemini • <a href="../../releases">Surround X Download</a></sub>
+<sub>🚀 Crafted while learning & creating with Gemini • <a href="../../releases">Surround X Download</a></sub>
 
 </div>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:f97316,50:0284c7,100:0f172a&height=70&section=footer" width="100%" />
