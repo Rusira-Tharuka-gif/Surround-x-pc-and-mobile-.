@@ -1,33 +1,12 @@
-<div align="center">
+# 💫 About Me:
+🔭 I’m currently working on Surround X — a 5.1 surround sound upmixer & audio tool for Web, Android, and Windows<br>👯 I’m looking to collaborate on audio DSP, Web Audio projects, and cross-platform builds<br>🤝 I’m looking for help with GitHub Actions workflows, Electron/Capacitor builds, and UI polish<br>🌱 I’m currently learning software development, 5.1 audio separation, and building tools with Gemini & Google AI Studio<br>💬 Ask me about 5.1 surround channels (FL, FR, C, LFE, SL, SR), custom audio setups, or building apps on mobile<br>⚡ Fun fact I build and test audio & web projects while learning step by step — and love hearing clean surround separation<br>
 
-### Surround X
-*Learning, building, and experimenting with 5.1 surround audio*
-
-[![Audio](https://img.shields.io/badge/5.1%20Audio-FL%20%7C%20FR%20%7C%20C%20%7C%20LFE%20%7C%20SL%20%7C%20SR-1e293b?style=for-the-badge)](../../releases)
-[![Android](https://img.shields.io/badge/Android-APK-14532d?style=for-the-badge&logo=android&logoColor=4ade80)](../../releases)
-[![Windows](https://img.shields.io/badge/Windows-EXE-1e1b4b?style=for-the-badge&logo=windows&logoColor=818cf8)](../../releases)
-
-</div>
+# 📊 GitHub Stats:
+![](https://github-readme-stats.shion.dev/api?username=Rusira-tharuka-gif&theme=blue-green&hide_border=true&include_all_commits=true&count_private=false)<br/>
+![](https://streak-stats.demolab.com/?user=Rusira-tharuka-gif&theme=blue-green&hide_border=true)<br/>
+![](https://github-readme-stats.shion.dev/api/top-langs/?username=Rusira-tharuka-gif&theme=blue-green&hide_border=true&include_all_commits=true&count_private=false&layout=compact)
 
 ---
+[![](https://komarev.com/ghpvc/?username=Rusira-tharuka-gif&icon=0&color=0)](https://visitcount.itsvg.in)
 
-### About
-I am learning software development while experimenting with audio tools and web/app builds. **Surround X** is a personal project focused on **5.1 channel separation**, background conversion, top status bar notifications, and automated builds across mobile and desktop.
-
-### Key Features
-* **5.1 Surround Separation:** Splits audio into discrete **FL, FR, C, LFE, SL, and SR** channels.
-* **Fast Conversion & Alerts:** Background media conversion with silent progress updates and a single status bar alert on completion.
-* **Multi-Platform Builds:** Built for Web, Android (APK via Capacitor), and Windows (EXE).
-
-### Built With
-* **Gemini** & **Google AI Studio**
-* **TypeScript / Web Audio / DSP**
-* **Capacitor** & **GitHub Actions**
-
----
-
-<div align="center">
-
-<sub>Built while learning & experimenting • <a href="../../releases">Surround X Download</a></sub>
-
-</div>
+<!-- Proudly created with GPRM ( https://gprm.itsvg.in ) -->
