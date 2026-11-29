@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" fill="none" role="img" aria-label="Surround X — Red Gloss Glass Panel, Powered by Google AI Studio &amp; Gemini">
+  <defs>
+    <!-- Ambient Crimson Underglow -->
+    <radialGradient id="ambientRedLeft" cx="0.24" cy="0.48" r="0.58">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#991B1B" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#090407" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="ambientRedRight" cx="0.82" cy="0.6" r="0.48">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#7F1D1D" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#090407" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Glass Card Base Surface -->
+    <linearGradient id="glassSurface" x1="0" y1="0" x2="900" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14070B" />
+      <stop offset="48%" stop-color="#0B0609" />
+      <stop offset="100%" stop-color="#16060C" />
+    </linearGradient>
+
+    <!-- Illuminated Glass Border -->
+    <linearGradient id="glassRim" x1="18" y1="14" x2="882" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.58" />
+      <stop offset="28%" stop-color="#EF4444" stop-opacity="0.35" />
+      <stop offset="70%" stop-color="#7F1D1D" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#F87171" stop-opacity="0.52" />
+    </linearGradient>
+
+    <!-- Top Specular Glass Gloss -->
+    <linearGradient id="topGloss" x1="450" y1="14" x2="450" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12" />
+      <stop offset="35%" stop-color="#FCA5A5" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Moving Gloss Sheen -->
+    <linearGradient id="sheenSweep" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="42%" stop-color="#FECACA" stop-opacity="0.04" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.11" />
+      <stop offset="58%" stop-color="#FCA5A5" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Crimson Meter Bar Gradient -->
+    <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCA5A5" />
+      <stop offset="35%" stop-color="#EF4444" />
+      <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0.85" />
+    </linearGradient>
+
+    <!-- Subtle Soft Glow Filter -->
+    <filter id="softRedGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="panelClip">
+      <rect x="18" y="14" width="864" height="242" rx="18" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Ambient Red Halo (Safe inside viewBox) -->
+  <rect x="18" y="14" width="864" height="242" rx="18" fill="#DC2626" opacity="0.16" filter="url(#softRedGlow)">
+    <animate attributeName="opacity" values="0.12;0.24;0.12" dur="4.8s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Glass Card Container -->
+  <g clip-path="url(#panelClip)">
+    <rect x="18" y="14" width="864" height="242" rx="18" fill="url(#glassSurface)" />
+
+    <!-- Pulsing Red Glow Orbs Inside Glass -->
+    <ellipse cx="220" cy="135" rx="280" ry="135" fill="url(#ambientRedLeft)">
+      <animate attributeName="opacity" values="0.72;1;0.72" dur="5.2s" repeatCount="indefinite" />
+    </ellipse>
+    <ellipse cx="730" cy="160" rx="220" ry="120" fill="url(#ambientRedRight)">
+      <animate attributeName="opacity" values="0.65;0.95;0.65" dur="4.4s" repeatCount="indefinite" />
+    </ellipse>
+
+    <!-- Top Gloss Highlight Arc -->
+    <path d="M 18 14 H 882 V 104 C 660 128, 240 82, 18 118 Z" fill="url(#topGloss)" />
+
+    <!-- Animated Diagonal Glass Sheen -->
+    <g opacity="0.85">
+      <polygon points="-240,14 -70,14 -190,256 -360,256" fill="url(#sheenSweep)">
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="1340 0" dur="6.4s" repeatCount="indefinite" />
+      </polygon>
+    </g>
+
+    <!-- Top README Tab Strip Inside Glass Card -->
+    <rect x="18" y="14" width="864" height="40" fill="#FFFFFF" fill-opacity="0.03" />
+    <line x1="18" y1="54" x2="882" y2="54" stroke="#FCA5A5" stroke-opacity="0.14" stroke-width="1" />
+
+    <!-- Window Accent Dots -->
+    <circle cx="42" cy="34" r="4.5" fill="#EF4444" opacity="0.92" />
+    <circle cx="58" cy="34" r="4.5" fill="#F87171" opacity="0.45" />
+    <circle cx="74" cy="34" r="4.5" fill="#FFFFFF" opacity="0.18" />
+
+    <!-- Active README Tab -->
+    <rect x="96" y="21" width="98" height="33" rx="8" fill="#EF4444" fill-opacity="0.14" stroke="#F87171" stroke-opacity="0.32" stroke-width="1" />
+    <rect x="108" y="52" width="74" height="2" rx="1" fill="#EF4444" filter="url(#softRedGlow)" />
+    <text x="145" y="41" text-anchor="middle" fill="#FEE2E2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.06em">README</text>
+
+    <!-- Passive Subtle Tabs -->
+    <text x="235" y="41" text-anchor="middle" fill="#9CA3AF" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="500">5.1 DSP</text>
+    <text x="312" y="41" text-anchor="middle" fill="#9CA3AF" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="500">Releases</text>
+
+    <!-- Right Status Pill inside Tab Bar -->
+    <rect x="698" y="23" width="164" height="22" rx="11" fill="#EF4444" fill-opacity="0.12" stroke="#EF4444" stroke-opacity="0.34" stroke-width="1" />
+    <circle cx="713" cy="34" r="3.2" fill="#EF4444">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.1s" repeatCount="indefinite" />
+    </circle>
+    <text x="786" y="37.5" text-anchor="middle" fill="#FECACA" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.05em">5.1 DISCRETE · 6CH</text>
+
+    <!-- Left Content Block (Modest Title & Learning / AI Credit) -->
+    <!-- Small Emblem Badge -->
+    <rect x="44" y="82" width="38" height="38" rx="10" fill="#EF4444" fill-opacity="0.16" stroke="#F87171" stroke-opacity="0.45" stroke-width="1.2" />
+    <path d="M55 101 L60 101 L66 93 V109 L60 101 Z" fill="#FECACA" />
+    <path d="M70 96 C73 99, 73 103, 70 106" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round" fill="none" />
+    <path d="M74 93 C78.5 97.5, 78.5 104.5, 74 109" stroke="#FCA5A5" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.8">
+      <animate attributeName="opacity" values="0.35;0.95;0.35" dur="2.4s" repeatCount="indefinite" />
+    </path>
+
+    <!-- Modest Surround X Title -->
+    <text x="96" y="103" fill="#F9FAFB" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.01em">Surround X</text>
+    <text x="96" y="122" fill="#FCA5A5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">5.1 Surround Sound Separation &amp; Spatial Audio Converter</text>
+
+    <!-- Description & Learning Note -->
+    <text x="44" y="156" fill="#E5E7EB" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">Splitting stereo audio into discrete FL, FR, C, LFE, SL &amp; SR channels with fast</text>
+    <text x="44" y="175" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">conversion, clean status bar notifications, and cross-platform builds.</text>
+
+    <!-- Glass Footer Chip inside Panel -->
+    <rect x="44" y="196" width="516" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.035" stroke="#FCA5A5" stroke-opacity="0.2" stroke-width="1" />
+    <text x="58" y="218" fill="#D1D5DB" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">
+      Still learning &amp; building step by step  ·  <tspan fill="#FECACA" font-weight="600">Powered by Google AI Studio &amp; Gemini</tspan>
+    </text>
+
+    <!-- Right Acoustic Glass Meter Well (6 Discrete Channels) -->
+    <rect x="586" y="78" width="272" height="154" rx="14" fill="#070305" fill-opacity="0.65" stroke="#F87171" stroke-opacity="0.22" stroke-width="1" />
+    <text x="604" y="99" fill="#FCA5A5" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.08em">DISCRETE 5.1 STAGE</text>
+    <line x1="604" y1="108" x2="840" y2="108" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1" />
+
+    <!-- Baseline for Bars (y=200) -->
+    <line x1="604" y1="200" x2="840" y2="200" stroke="#F87171" stroke-opacity="0.24" stroke-width="1" />
+
+    <!-- Bar 1: FL -->
+    <rect x="612" y="138" width="22" height="62" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="42;74;52;68;42" dur="2.6s" repeatCount="indefinite" />
+      <animate attributeName="y" values="158;126;148;132;158" dur="2.6s" repeatCount="indefinite" />
+    </rect>
+    <text x="623" y="216" text-anchor="middle" fill="#E5E7EB" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600">FL</text>
+
+    <!-- Bar 2: FR -->
+    <rect x="652" y="142" width="22" height="58" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="64;44;72;48;64" dur="2.9s" repeatCount="indefinite" />
+      <animate attributeName="y" values="136;156;128;152;136" dur="2.9s" repeatCount="indefinite" />
+    </rect>
+    <text x="663" y="216" text-anchor="middle" fill="#E5E7EB" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600">FR</text>
+
+    <!-- Bar 3: C (Vocal Focus) -->
+    <rect x="692" y="124" width="22" height="76" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="70;80;62;78;70" dur="2.2s" repeatCount="indefinite" />
+      <animate attributeName="y" values="130;120;138;122;130" dur="2.2s" repeatCount="indefinite" />
+    </rect>
+    <text x="703" y="216" text-anchor="middle" fill="#FECACA" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="700">C</text>
+
+    <!-- Bar 4: LFE (Sub Bass) -->
+    <rect x="732" y="148" width="22" height="52" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="36;66;44;60;36" dur="3.4s" repeatCount="indefinite" />
+      <animate attributeName="y" values="164;134;156;140;164" dur="3.4s" repeatCount="indefinite" />
+    </rect>
+    <text x="743" y="216" text-anchor="middle" fill="#FCA5A5" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600">LFE</text>
+
+    <!-- Bar 5: SL -->
+    <rect x="772" y="156" width="22" height="44" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="32;56;38;50;32" dur="3.1s" repeatCount="indefinite" />
+      <animate attributeName="y" values="168;144;162;150;168" dur="3.1s" repeatCount="indefinite" />
+    </rect>
+    <text x="783" y="216" text-anchor="middle" fill="#E5E7EB" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600">SL</text>
+
+    <!-- Bar 6: SR -->
+    <rect x="812" y="154" width="22" height="46" rx="4" fill="url(#barFill)">
+      <animate attributeName="height" values="50;34;58;40;50" dur="2.8s" repeatCount="indefinite" />
+      <animate attributeName="y" values="150;166;142;160;150" dur="2.8s" repeatCount="indefinite" />
+    </rect>
+    <text x="823" y="216" text-anchor="middle" fill="#E5E7EB" font-family="'SF Mono', Consolas, monospace" font-size="10" font-weight="600">SR</text>
+  </g>
+
+  <!-- Crisp Outer Glass Border -->
+  <rect x="18" y="14" width="864" height="242" rx="18" stroke="url(#glassRim)" stroke-width="1.35" />
+</svg>
