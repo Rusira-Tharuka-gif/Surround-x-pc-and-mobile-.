@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertCircle,
-  BellRing,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -41,7 +40,6 @@ import {
   computeConversionTelemetry,
   getRuntimeEnvironmentLabel,
   isAbortError,
-  type ConversionAlertState,
 } from '../utils/backgroundConversion';
 import {
   StageAudioPlayer,
@@ -150,7 +148,6 @@ export function ConverterStudio({
     canShare?: boolean;
     canOpen?: boolean;
   } | null>(null);
-  const [alertToast, setAlertToast] = useState<ConversionAlertState | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const playerRef = useRef<StageAudioPlayer | null>(null);
@@ -217,7 +214,6 @@ export function ConverterStudio({
     async (fileOrBlob: File | Blob, name: string, mimeType: string, isDemo = false) => {
       try {
         setErrorMessage(null);
-        setAlertToast(null);
         clearJobSnapshot();
         setPhase('idle');
         currentPhaseRef.current = 'idle';
@@ -396,7 +392,6 @@ export function ConverterStudio({
     }
 
     setErrorMessage(null);
-    setAlertToast(null);
     setDownloadStatus(null);
     setConversionLogs([]);
     setProgressPct(0);
@@ -466,14 +461,13 @@ export function ConverterStudio({
       setEstimatedRemainingMs(0);
       resultUrlRef.current = result.url;
       setConversionResult(result);
-      const completedAlert = backgroundConversionManager.completeJob({
+      backgroundConversionManager.completeJob({
         jobId,
         filename: trackMeta.name,
         outputFilename: result.outputFilename,
         formatLabel: result.codecLabel,
         sizeLabel: formatFileSize(result.sizeBytes),
       });
-      setAlertToast(completedAlert);
       void runReliableDownload(result, true);
     } catch (err) {
       const cancelled = controller.signal.aborted || isAbortError(err);
@@ -482,7 +476,7 @@ export function ConverterStudio({
           ? err.message
           : 'Audio conversion failed. Please verify the file and try again.';
 
-      const failAlert = backgroundConversionManager.failJob({
+      backgroundConversionManager.failJob({
         jobId,
         filename: trackMeta.name,
         errorMessage: msg,
@@ -499,7 +493,6 @@ export function ConverterStudio({
         setEstimatedRemainingMs(null);
         setErrorMessage(msg);
       }
-      setAlertToast(failAlert);
     } finally {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
@@ -660,74 +653,6 @@ export function ConverterStudio({
 
   return (
     <div className="relative z-10 min-h-[100dvh] w-full max-w-full overflow-x-hidden flex flex-col" data-testid="converter-studio">
-      {/* Floating Pop-Up Conversion Alert Toast */}
-      {alertToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="conversion-popup-alert"
-          className={`fixed bottom-5 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl p-4 backdrop-blur-xl shadow-2xl border transition-all ${
-            alertToast.kind === 'completed'
-              ? 'bg-[#091820]/95 border-emerald-400/55 shadow-[0_12px_40px_-8px_rgba(16,185,129,0.45)]'
-              : alertToast.kind === 'cancelled'
-                ? 'bg-[#0B111C]/95 border-slate-500/45 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)]'
-                : 'bg-[#1D0B12]/95 border-rose-400/55 shadow-[0_12px_40px_-8px_rgba(244,63,94,0.4)]'
-          }`}
-        >
-          <div className="flex items-start gap-3">
-            {alertToast.kind === 'completed' ? (
-              <BellRing className="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
-            ) : alertToast.kind === 'cancelled' ? (
-              <AlertCircle className="w-5 h-5 text-slate-300 shrink-0 mt-0.5" aria-hidden="true" />
-            ) : (
-              <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
-            )}
-
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white">{alertToast.title}</p>
-              <p className="text-[11px] text-slate-200/90 mt-1 leading-relaxed break-words">
-                {alertToast.body}
-              </p>
-
-              {alertToast.kind === 'completed' && conversionResult && (
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleManualDownload}
-                    className="hardware-cta-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Download File</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      document.querySelector('[data-testid="conversion-result"]')?.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'nearest',
-                      });
-                      setAlertToast(null);
-                    }}
-                    className="hardware-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white cursor-pointer"
-                  >
-                    View File
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setAlertToast(null)}
-              aria-label="Dismiss conversion notification"
-              className="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Three-Zone Top Bar */}
       <header className="w-full border-b border-cyan-400/20 bg-[#07090E]/82 backdrop-blur-md">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8 min-w-0">
@@ -1236,8 +1161,8 @@ export function ConverterStudio({
                       {runtimeEnv === 'windows-desktop'
                         ? 'Background tray execution active — safe to minimize or close to tray while converting.'
                         : runtimeEnv === 'android-native'
-                          ? 'Background service active — safe to switch apps; a pop-up alert will notify you on completion.'
-                          : 'Off-thread streaming active — a browser alert will notify you when complete.'}
+                          ? 'Background service active — silent progress and completion alerts appear in the top system notification bar.'
+                          : 'Off-thread streaming active — silent progress and completion alerts use your system notification bar.'}
                     </p>
                   )}
                   {conversionLogs.length > 0 && (

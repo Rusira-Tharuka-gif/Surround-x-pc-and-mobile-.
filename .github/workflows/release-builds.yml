@@ -1,0 +1,388 @@
+name: Build & Publish Android APK + Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Node dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run Typecheck and Unit Tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build web production bundle
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Android APK with Gradle
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Android APK output
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist-artifacts
+          apk_path="$(find android/app/build/outputs/apk -type f -name '*.apk' | head -n 1 || true)"
+          if [ -z "$apk_path" ] || [ ! -s "$apk_path" ]; then
+            echo "::error::Android Gradle build succeeded but no non-empty .apk file was found under android/app/build/outputs/apk"
+            find android/app/build/outputs -maxdepth 4 -ls || true
+            exit 1
+          fi
+          version="$(node -p "require('./package.json').version")"
+          target_apk="dist-artifacts/Surround-X-${version}-android-debug.apk"
+          cp "$apk_path" "$target_apk"
+          echo "Verified Android APK: $target_apk"
+          ls -lh "$target_apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: surround-x-android-apk
+          path: dist-artifacts/*.apk
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        working-directory: ${{ runner.temp }}
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $repoDir = Join-Path $env:RUNNER_TEMP "repo"
+          if (Test-Path $repoDir) {
+            Remove-Item -Recurse -Force $repoDir
+          }
+          New-Item -ItemType Directory -Path $repoDir -Force | Out-Null
+          git -C $repoDir init
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $repoDir remote add origin "https://github.com/${{ github.repository }}.git"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $basicAuth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$($env:GITHUB_TOKEN)"))
+          git -C $repoDir -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basicAuth" fetch --depth=1 origin "${{ github.ref }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $repoDir checkout --force FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Windows dependencies
+        working-directory: ${{ runner.temp }}/repo
+        run: npm install --legacy-peer-deps --include=optional
+
+      - name: Verify and repair Windows native bindings
+        working-directory: ${{ runner.temp }}/repo
+        shell: pwsh
+        run: |
+          $repairScript = @'
+          const { execFileSync } = require('node:child_process');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+
+          function tryLoad(id) {
+            try {
+              require(id);
+              return null;
+            } catch (err) {
+              return err;
+            }
+          }
+
+          function installBatch(specs) {
+            if (!specs.length) return;
+            console.log('[ci] Installing Windows native packages:', specs.join(' '));
+            execFileSync(
+              npmCmd,
+              ['install', '--no-save', '--legacy-peer-deps', '--include=optional', '--force', ...specs],
+              { stdio: 'inherit', shell: true }
+            );
+          }
+
+          function unpackPackageIntoNodeModules(spec, pkgDirName) {
+            const tmpDir = fs.mkdtempSync(path.join(process.cwd(), '.pkg-unpack-'));
+            try {
+              execFileSync(npmCmd, ['pack', spec], { cwd: tmpDir, stdio: 'inherit', shell: true });
+              const tgz = fs.readdirSync(tmpDir).find((f) => f.endsWith('.tgz'));
+              if (!tgz) throw new Error('npm pack produced no tarball for ' + spec);
+              const destDir = path.join(process.cwd(), 'node_modules', ...pkgDirName.split('/'));
+              fs.mkdirSync(destDir, { recursive: true });
+              execFileSync('tar', ['-xzf', path.join(tmpDir, tgz), '--strip-components=1', '-C', destDir], {
+                stdio: 'inherit',
+              });
+            } finally {
+              fs.rmSync(tmpDir, { recursive: true, force: true });
+            }
+          }
+
+          function ensureVcRedistIfNeeded(err) {
+            if (!err || err.code === 'MODULE_NOT_FOUND' || process.platform !== 'win32') return false;
+            console.warn('[ci] Native .node load failed (' + (err.code || err.message) + '); installing VC++ 2015-2022 x64 Redistributable...');
+            execFileSync(
+              'pwsh',
+              [
+                '-NoProfile',
+                '-Command',
+                "$vc = Join-Path $env:RUNNER_TEMP 'vc_redist.x64.exe'; Invoke-WebRequest -Uri 'https://aka.ms/vs/17/release/vc_redist.x64.exe' -OutFile $vc; $p = Start-Process -FilePath $vc -ArgumentList '/install','/quiet','/norestart' -Wait -PassThru; if ($p.ExitCode -notin 0, 1638, 3010) { throw \"vc_redist exit $($p.ExitCode)\" }",
+              ],
+              { stdio: 'inherit' }
+            );
+            return true;
+          }
+
+          const rolldownVer = require('./node_modules/rolldown/package.json').version;
+          const lightningVer = require('./node_modules/lightningcss/package.json').version;
+          const oxideVer = require('./node_modules/@tailwindcss/oxide/package.json').version;
+
+          const targets = [
+            { pkg: '@rolldown/binding-win32-x64-msvc', ver: rolldownVer },
+            { pkg: 'lightningcss-win32-x64-msvc', ver: lightningVer },
+            { pkg: '@tailwindcss/oxide-win32-x64-msvc', ver: oxideVer },
+          ];
+
+          const missingSpecs = [];
+          for (const t of targets) {
+            const err = tryLoad(t.pkg);
+            if (err && err.code === 'MODULE_NOT_FOUND') {
+              missingSpecs.push(t.pkg + '@' + t.ver);
+            }
+          }
+          installBatch(missingSpecs);
+
+          for (const t of targets) {
+            const err = tryLoad(t.pkg);
+            if (err && err.code === 'MODULE_NOT_FOUND') {
+              console.warn('[ci] Fallback unpacking ' + t.pkg + '@' + t.ver + ' directly into node_modules');
+              unpackPackageIntoNodeModules(t.pkg + '@' + t.ver, t.pkg);
+            }
+          }
+
+          let rolldownErr = tryLoad('@rolldown/binding-win32-x64-msvc');
+          if (rolldownErr) {
+            console.warn('[ci] @rolldown/binding-win32-x64-msvc load error:', rolldownErr.code || '', rolldownErr.message);
+            if (ensureVcRedistIfNeeded(rolldownErr)) {
+              rolldownErr = tryLoad('@rolldown/binding-win32-x64-msvc');
+            }
+          }
+
+          if (rolldownErr) {
+            console.warn('[ci] Native rolldown unavailable (' + rolldownErr.message + '); installing WASI fallback');
+            const wasiSpec = '@rolldown/binding-wasm32-wasi@' + rolldownVer;
+            installBatch([wasiSpec, '@napi-rs/wasm-runtime@1.2.6', '@emnapi/core@2.0.0-beta.2', '@emnapi/runtime@2.0.0-beta.2']);
+            if (tryLoad('@rolldown/binding-wasm32-wasi')?.code === 'MODULE_NOT_FOUND') {
+              unpackPackageIntoNodeModules(wasiSpec, '@rolldown/binding-wasm32-wasi');
+            }
+            const wasiErr = tryLoad('@rolldown/binding-wasm32-wasi');
+            if (wasiErr) {
+              throw wasiErr;
+            }
+          } else {
+            console.log('[ci] Native @rolldown/binding-win32-x64-msvc loaded OK');
+          }
+          '@
+          $repairScript | node --input-type=commonjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "Promise.all([import('rolldown/parseAst'), import('@tailwindcss/vite')]).then(() => console.log('[ci] rolldown and tailwindcss bindings OK')).catch((e) => { console.error(e); process.exit(1); })"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run Typecheck and Unit Tests
+        working-directory: ${{ runner.temp }}/repo
+        run: |
+          npm run lint
+          npm test
+
+      - name: Verify Electron and Windows icon assets
+        working-directory: ${{ runner.temp }}/repo
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path 'build' -Force | Out-Null
+          if (-not (Test-Path 'build/icon.ico') -and (Test-Path 'electron/icon.ico')) {
+            Copy-Item 'electron/icon.ico' 'build/icon.ico' -Force
+          }
+          if (-not (Test-Path 'build/icon.png') -and (Test-Path 'electron/icon.png')) {
+            Copy-Item 'electron/icon.png' 'build/icon.png' -Force
+          }
+          $required = @('build/icon.ico', 'build/icon.png', 'electron/icon.ico', 'electron/icon.png')
+          foreach ($file in $required) {
+            if (-not (Test-Path $file) -or ((Get-Item $file).Length -eq 0)) {
+              throw "Missing or empty required icon asset: $file"
+            }
+          }
+
+      - name: Build web production bundle
+        working-directory: ${{ runner.temp }}/repo
+        run: npm run build
+
+      - name: Package Windows NSIS and Portable (.exe)
+        working-directory: ${{ runner.temp }}/repo
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Verify Windows EXE output
+        working-directory: ${{ runner.temp }}/repo
+        shell: pwsh
+        run: |
+          $exes = Get-ChildItem -Path 'release' -Filter '*.exe' -File -ErrorAction SilentlyContinue
+          if (-not $exes -or $exes.Count -eq 0) {
+            Write-Error "::error::Electron Builder finished without producing any .exe files under release/"
+            exit 1
+          }
+          foreach ($exe in $exes) {
+            if ($exe.Length -eq 0) {
+              Write-Error "::error::Generated Windows binary is empty: $($exe.FullName)"
+              exit 1
+            }
+            Write-Host ("Verified Windows EXE: {0} ({1:N0} bytes)" -f $exe.Name, $exe.Length)
+          }
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: surround-x-windows-exe
+          path: ${{ runner.temp }}/repo/release/*.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository metadata
+        uses: actions/checkout@v4
+
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: surround-x-android-apk
+          path: release-assets/android
+
+      - name: Download Windows EXE artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: surround-x-windows-exe
+          path: release-assets/windows
+
+      - name: Verify APK and EXE release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(release-assets/android/*.apk)
+          exes=(release-assets/windows/*.exe)
+
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "::error::Missing Android .apk asset from build-android job."
+            exit 1
+          fi
+          if [ "${#exes[@]}" -eq 0 ]; then
+            echo "::error::Missing Windows .exe asset from build-windows job."
+            exit 1
+          fi
+
+          mkdir -p release-assets/final
+          for f in "${apks[@]}" "${exes[@]}"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::Release asset is empty: $f"
+              exit 1
+            fi
+            cp "$f" release-assets/final/
+          done
+
+          echo "Release assets ready for upload:"
+          ls -lh release-assets/final/
+
+      - name: Compute release tag and notes
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_version="$(node -p "require('./package.json').version")"
+          short_sha="${GITHUB_SHA::7}"
+          tag="v${app_version}-build.${GITHUB_RUN_NUMBER}-${short_sha}"
+          title="Surround X v${app_version} (Build #${GITHUB_RUN_NUMBER})"
+
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "title=${title}" >> "$GITHUB_OUTPUT"
+          echo "version=${app_version}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+
+          cat <<EOF | sed 's/^          //' > release-notes.md
+          Automated build for **Surround X** \`v${app_version}\`.
+
+          - **Build Number:** #${GITHUB_RUN_NUMBER}
+          - **Commit:** \`${GITHUB_SHA}\`
+          - **Branch:** \`${GITHUB_REF_NAME}\`
+
+          ### Included Binaries
+          $(for f in release-assets/final/*; do echo "- \`$(basename "$f")\` ($(numfmt --to=iec-i --suffix=B "$(stat -c%s "$f")"))"; done)
+          EOF
+          cat release-notes.md
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          TITLE="${{ steps.meta.outputs.title }}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" release-assets/final/* --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md
+          else
+            echo "Creating GitHub Release $TAG..."
+            gh release create "$TAG" release-assets/final/* \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes-file release-notes.md
+          fi

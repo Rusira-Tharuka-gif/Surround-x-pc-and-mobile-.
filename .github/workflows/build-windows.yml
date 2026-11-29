@@ -1,10 +1,6 @@
 name: Build Windows Desktop (.exe)
 
 on:
-  push:
-    branches:
-      - main
-      - master
   pull_request:
     branches:
       - main

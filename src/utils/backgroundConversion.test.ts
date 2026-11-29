@@ -4,11 +4,15 @@ import {
   buildConversionNotificationCopy,
   computeConversionTelemetry,
   createAbortError,
+  dispatchWebSystemNotification,
   isAbortError,
   parseJobSnapshot,
+  requestWebNotificationPermissionSafe,
   serializeJobSnapshot,
   shouldEmitProgressUpdate,
+  shouldShowWebProgressNotification,
   type JobSnapshot,
+  type WebNotificationLikeConstructor,
 } from './backgroundConversion';
 
 test('buildConversionNotificationCopy formats completion, cancellation, and error alerts clearly', () => {
@@ -40,7 +44,7 @@ test('buildConversionNotificationCopy formats completion, cancellation, and erro
   assert.equal(err.body, 'Corrupt stream header');
 });
 
-test('shouldEmitProgressUpdate throttles redundant ticks while emitting milestones cleanly', () => {
+test('shouldEmitProgressUpdate and shouldShowWebProgressNotification throttle redundant ticks cleanly', () => {
   assert.equal(
     shouldEmitProgressUpdate({
       prevProgress: 10,
@@ -83,6 +87,26 @@ test('shouldEmitProgressUpdate throttles redundant ticks while emitting mileston
       nextProgress: 100,
       prevTimestampMs: 1000,
       nextTimestampMs: 1010,
+    }),
+    true,
+  );
+
+  // Web status bar progress updates are sparser (minStepPct 10, minIntervalMs 2500)
+  assert.equal(
+    shouldShowWebProgressNotification({
+      prevProgress: 10,
+      nextProgress: 15,
+      prevTimestampMs: 1000,
+      nextTimestampMs: 2000,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldShowWebProgressNotification({
+      prevProgress: 10,
+      nextProgress: 20,
+      prevTimestampMs: 1000,
+      nextTimestampMs: 2000,
     }),
     true,
   );
@@ -135,4 +159,87 @@ test('computeConversionTelemetry formats elapsed and remaining ETA cleanly', () 
   const done = computeConversionTelemetry(100, 2450);
   assert.equal(done.elapsedLabel, '0:02');
   assert.equal(done.etaLabel, '2.5s total');
+});
+
+test('dispatchWebSystemNotification sends silent progress and single alert notifications and safely falls back on Android Chrome', async () => {
+  const calls: Array<{ title: string; options: NotificationOptions | undefined }> = [];
+  let closed = false;
+
+  class MockNotification {
+    static permission: NotificationPermission = 'granted';
+    onclick: ((ev?: unknown) => void) | null = null;
+    constructor(title: string, options?: NotificationOptions) {
+      calls.push({ title, options });
+    }
+    close() {
+      closed = true;
+    }
+  }
+
+  const progressHandle = await dispatchWebSystemNotification(
+    {
+      title: 'Surround X — Converting track.wav',
+      body: 'Encoding 5.1 AC3 (40%)',
+      tag: 'surroundx-conversion-progress',
+      silent: true,
+    },
+    { NotificationCtor: MockNotification as unknown as WebNotificationLikeConstructor },
+  );
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].options?.silent, true);
+  assert.equal(calls[0].options?.tag, 'surroundx-conversion-progress');
+  progressHandle?.close();
+  assert.equal(closed, true);
+
+  // Chrome on Android throws TypeError on `new Notification(...)` and expects ServiceWorkerRegistration.showNotification
+  const swCalls: Array<{ title: string; options: NotificationOptions | undefined }> = [];
+  class ThrowingNotification {
+    static permission: NotificationPermission = 'granted';
+    constructor() {
+      throw new TypeError('Illegal constructor');
+    }
+  }
+
+  const swHandle = await dispatchWebSystemNotification(
+    {
+      title: 'Surround X — Conversion Complete',
+      body: 'track_5.1.ac3 is ready.',
+      tag: 'surroundx-conversion-alert-job1',
+      silent: false,
+    },
+    {
+      NotificationCtor: ThrowingNotification as unknown as WebNotificationLikeConstructor,
+      getServiceWorkerRegistration: async () => ({
+        showNotification: async (title, options) => {
+          swCalls.push({ title, options });
+        },
+        getNotifications: async () => [],
+      }),
+    },
+  );
+
+  assert.ok(swHandle);
+  assert.equal(swCalls.length, 1);
+  assert.equal(swCalls[0].options?.silent, false);
+  assert.equal(swCalls[0].options?.tag, 'surroundx-conversion-alert-job1');
+});
+
+test('requestWebNotificationPermissionSafe handles Promise, callback, and unsupported APIs safely', async () => {
+  const unsupported = await requestWebNotificationPermissionSafe(undefined);
+  assert.equal(unsupported, 'unsupported');
+
+  const promiseCtor = {
+    permission: 'default' as NotificationPermission,
+    requestPermission: async () => 'granted' as NotificationPermission,
+  } as unknown as WebNotificationLikeConstructor;
+  assert.equal(await requestWebNotificationPermissionSafe(promiseCtor), 'granted');
+
+  const callbackCtor = {
+    permission: 'default' as NotificationPermission,
+    requestPermission: (cb?: (perm: NotificationPermission) => void) => {
+      cb?.('denied');
+    },
+  } as unknown as WebNotificationLikeConstructor;
+  assert.equal(await requestWebNotificationPermissionSafe(callbackCtor), 'denied');
 });

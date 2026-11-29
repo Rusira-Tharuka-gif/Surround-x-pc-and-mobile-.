@@ -320,10 +320,179 @@ export function getRuntimeEnvironmentLabel(): 'windows-desktop' | 'android-nativ
   return 'web';
 }
 
+export function shouldShowWebProgressNotification(params: {
+  prevProgress: number;
+  nextProgress: number;
+  prevTimestampMs: number;
+  nextTimestampMs: number;
+}): boolean {
+  return shouldEmitProgressUpdate({
+    ...params,
+    minStepPct: 10,
+    minIntervalMs: 2500,
+  });
+}
+
+export interface WebNotificationHandle {
+  close: () => void;
+}
+
+export interface WebNotificationLikeConstructor {
+  permission: NotificationPermission;
+  requestPermission?: (
+    deprecatedCallback?: (permission: NotificationPermission) => void,
+  ) => Promise<NotificationPermission> | void;
+  new (title: string, options?: NotificationOptions): {
+    close?: () => void;
+    onclick?: ((ev?: unknown) => void) | null;
+  };
+}
+
+export interface ServiceWorkerRegistrationLike {
+  showNotification: (title: string, options?: NotificationOptions) => Promise<void>;
+  getNotifications?: (filter?: { tag?: string }) => Promise<Array<{ close?: () => void }>>;
+}
+
+export interface WebNotificationEnvironment {
+  NotificationCtor?: WebNotificationLikeConstructor;
+  getServiceWorkerRegistration?: () => Promise<ServiceWorkerRegistrationLike | undefined>;
+  focusWindow?: () => void;
+}
+
+export async function requestWebNotificationPermissionSafe(
+  notifCtor?: WebNotificationLikeConstructor,
+): Promise<NotificationPermission | 'unsupported'> {
+  const ctor =
+    notifCtor ??
+    (typeof Notification !== 'undefined'
+      ? (Notification as unknown as WebNotificationLikeConstructor)
+      : undefined);
+
+  if (!ctor) return 'unsupported';
+  if (ctor.permission === 'granted' || ctor.permission === 'denied') {
+    return ctor.permission;
+  }
+  if (typeof ctor.requestPermission !== 'function') {
+    return ctor.permission;
+  }
+
+  try {
+    return await new Promise<NotificationPermission>((resolve) => {
+      let settled = false;
+      const done = (perm: NotificationPermission) => {
+        if (!settled) {
+          settled = true;
+          resolve(perm);
+        }
+      };
+
+      const maybePromise = ctor.requestPermission?.((perm) => done(perm));
+      if (maybePromise && typeof (maybePromise as Promise<NotificationPermission>).then === 'function') {
+        (maybePromise as Promise<NotificationPermission>)
+          .then((perm) => done(perm))
+          .catch(() => done(ctor.permission));
+      } else if (ctor.requestPermission && ctor.requestPermission.length === 0) {
+        done(ctor.permission);
+      }
+    });
+  } catch {
+    return ctor.permission;
+  }
+}
+
+export async function dispatchWebSystemNotification(
+  params: {
+    title: string;
+    body: string;
+    tag: string;
+    silent: boolean;
+    icon?: string;
+  },
+  env?: WebNotificationEnvironment,
+): Promise<WebNotificationHandle | null> {
+  const ctor =
+    env?.NotificationCtor ??
+    (typeof Notification !== 'undefined'
+      ? (Notification as unknown as WebNotificationLikeConstructor)
+      : undefined);
+
+  if (!ctor || ctor.permission !== 'granted') {
+    return null;
+  }
+
+  const options: NotificationOptions = {
+    body: params.body,
+    icon: params.icon ?? '/assets/aistudio/surround_x_emblem.png',
+    tag: params.tag,
+    silent: params.silent,
+  };
+
+  try {
+    const notif = new ctor(params.title, options);
+    notif.onclick = () => {
+      try {
+        env?.focusWindow?.();
+        if (!env?.focusWindow && typeof window !== 'undefined') {
+          window.focus();
+        }
+      } catch {
+        // Ignore window focus restrictions
+      }
+      try {
+        notif.close?.();
+      } catch {
+        // Ignore close errors
+      }
+    };
+    return {
+      close: () => {
+        try {
+          notif.close?.();
+        } catch {
+          // Ignore close errors
+        }
+      },
+    };
+  } catch {
+    // Chrome on Android and Android WebView throw TypeError: Illegal constructor on `new Notification(...)`
+    // and require `ServiceWorkerRegistration.showNotification(...)`.
+    try {
+      const reg = env?.getServiceWorkerRegistration
+        ? await env.getServiceWorkerRegistration()
+        : typeof navigator !== 'undefined' && navigator.serviceWorker?.getRegistration
+          ? await navigator.serviceWorker.getRegistration()
+          : undefined;
+
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(params.title, options);
+        return {
+          close: () => {
+            try {
+              void reg.getNotifications?.({ tag: params.tag }).then((list) => {
+                for (const item of list) {
+                  item.close?.();
+                }
+              });
+            } catch {
+              // Ignore ServiceWorker notification cleanup errors
+            }
+          },
+        };
+      }
+    } catch {
+      // Ignore ServiceWorker notification errors
+    }
+    return null;
+  }
+}
+
 class BackgroundConversionManager {
   private activeJobId: string | null = null;
   private lastEmitPct = -1;
   private lastEmitTime = 0;
+  private lastWebProgressEmitPct = -1;
+  private lastWebProgressEmitTime = 0;
+  private activeWebProgressHandle: WebNotificationHandle | null = null;
   private alertedJobIds = new Set<string>();
 
   startJob(params: {
@@ -336,6 +505,9 @@ class BackgroundConversionManager {
     this.activeJobId = jobId;
     this.lastEmitPct = 0;
     this.lastEmitTime = Date.now();
+    this.lastWebProgressEmitPct = 0;
+    this.lastWebProgressEmitTime = this.lastEmitTime;
+    this.dismissWebProgressNotification();
 
     saveJobSnapshot({
       jobId,
@@ -357,19 +529,50 @@ class BackgroundConversionManager {
     }
 
     if (isAndroidNative()) {
-      void BackgroundConversionPlugin.ensureNotificationPermission().catch(() => undefined);
+      void BackgroundConversionPlugin.ensureNotificationPermission()
+        .then((res) => {
+          if (res?.granted && this.activeJobId === jobId) {
+            return BackgroundConversionPlugin.updateProgress({
+              jobId,
+              filename,
+              phaseLabel,
+              progress: Math.max(0, this.lastEmitPct),
+            });
+          }
+          return undefined;
+        })
+        .catch(() => undefined);
+
       void BackgroundConversionPlugin.startConversion({
         jobId,
         filename,
         phaseLabel,
         progress: 0,
       }).catch(() => undefined);
-    } else if (
-      !desktop &&
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'default'
-    ) {
-      void Notification.requestPermission().catch(() => undefined);
+    } else if (!desktop) {
+      void this.ensureWebPermissionAndStartProgress(jobId, filename, phaseLabel);
+    }
+  }
+
+  private async ensureWebPermissionAndStartProgress(
+    jobId: string,
+    filename: string,
+    phaseLabel: string,
+  ): Promise<void> {
+    const permission = await requestWebNotificationPermissionSafe();
+    if (permission !== 'granted' || this.activeJobId !== jobId) return;
+
+    const handle = await dispatchWebSystemNotification({
+      title: `Surround X — Converting ${filename}`,
+      body: `${phaseLabel} (0%)`,
+      tag: 'surroundx-conversion-progress',
+      silent: true,
+    });
+
+    if (this.activeJobId === jobId) {
+      this.activeWebProgressHandle = handle;
+    } else {
+      handle?.close();
     }
   }
 
@@ -418,15 +621,37 @@ class BackgroundConversionManager {
         progressPct: rounded,
         formatLabel,
       });
-    }
-
-    if (isAndroidNative()) {
+    } else if (isAndroidNative()) {
       void BackgroundConversionPlugin.updateProgress({
         jobId,
         filename,
         phaseLabel,
         progress: rounded,
       }).catch(() => undefined);
+    } else if (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted' &&
+      shouldShowWebProgressNotification({
+        prevProgress: this.lastWebProgressEmitPct,
+        nextProgress: rounded,
+        prevTimestampMs: this.lastWebProgressEmitTime,
+        nextTimestampMs: now,
+      })
+    ) {
+      this.lastWebProgressEmitPct = rounded;
+      this.lastWebProgressEmitTime = now;
+      void dispatchWebSystemNotification({
+        title: `Surround X — Converting ${filename}`,
+        body: `${phaseLabel} (${rounded}%)`,
+        tag: 'surroundx-conversion-progress',
+        silent: true,
+      }).then((handle) => {
+        if (this.activeJobId === jobId) {
+          this.activeWebProgressHandle = handle;
+        } else {
+          handle?.close();
+        }
+      });
     }
   }
 
@@ -449,6 +674,7 @@ class BackgroundConversionManager {
     if (this.activeJobId === jobId) {
       this.activeJobId = null;
     }
+    this.dismissWebProgressNotification();
 
     saveJobSnapshot({
       jobId,
@@ -482,7 +708,7 @@ class BackgroundConversionManager {
           body: copy.body,
         }).catch(() => undefined);
       } else {
-        this.showWebBackgroundNotification(copy.title, copy.body);
+        void this.showWebSystemAlertNotification(jobId, copy.title, copy.body);
       }
     }
 
@@ -512,6 +738,7 @@ class BackgroundConversionManager {
     if (this.activeJobId === jobId) {
       this.activeJobId = null;
     }
+    this.dismissWebProgressNotification();
 
     saveJobSnapshot({
       jobId,
@@ -541,7 +768,7 @@ class BackgroundConversionManager {
           cancelled,
         }).catch(() => undefined);
       } else if (!cancelled) {
-        this.showWebBackgroundNotification(copy.title, copy.body);
+        void this.showWebSystemAlertNotification(jobId, copy.title, copy.body);
       }
     }
 
@@ -554,27 +781,43 @@ class BackgroundConversionManager {
     };
   }
 
-  private showWebBackgroundNotification(title: string, body: string): void {
+  private dismissWebProgressNotification(): void {
     try {
-      if (
-        typeof Notification !== 'undefined' &&
-        Notification.permission === 'granted' &&
-        typeof document !== 'undefined' &&
-        document.visibilityState !== 'visible'
-      ) {
-        const notif = new Notification(title, {
-          body,
-          icon: '/assets/aistudio/surround_x_emblem.png',
-          tag: 'surroundx-conversion-alert',
-        });
-        notif.onclick = () => {
-          window.focus();
-          notif.close();
-        };
+      this.activeWebProgressHandle?.close();
+    } catch {
+      // Ignore close errors
+    }
+    this.activeWebProgressHandle = null;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker?.getRegistration) {
+        void navigator.serviceWorker
+          .getRegistration()
+          .then((reg) => reg?.getNotifications?.({ tag: 'surroundx-conversion-progress' }))
+          .then((list) => {
+            if (!list) return;
+            for (const item of list) {
+              item.close();
+            }
+          })
+          .catch(() => undefined);
       }
     } catch {
-      // Ignore Web Notification restrictions
+      // Ignore ServiceWorker cleanup errors
     }
+  }
+
+  private async showWebSystemAlertNotification(
+    jobId: string,
+    title: string,
+    body: string,
+  ): Promise<void> {
+    await dispatchWebSystemNotification({
+      title,
+      body,
+      tag: `surroundx-conversion-alert-${jobId}`,
+      silent: false,
+    });
   }
 }
 
