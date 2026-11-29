@@ -1,67 +1,59 @@
-<div align="center">
+# Surround X
 
-<!-- Top README Tab Header Bar -->
-<a href="#surround-x"><img src="https://img.shields.io/badge/README-Active-DC2626?style=for-the-badge&labelColor=1A080C" alt="README Tab" /></a>
-<a href="#51-surround-channel-separation"><img src="https://img.shields.io/badge/5.1_Channels-FL_·_FR_·_C_·_LFE_·_SL_·_SR-18181B?style=for-the-badge&labelColor=09090B" alt="5.1 Channels Tab" /></a>
-<a href="#fast-conversion--status-bar-notifications"><img src="https://img.shields.io/badge/Pipeline-Fast_DSP_&_Alerts-18181B?style=for-the-badge&labelColor=09090B" alt="Pipeline Tab" /></a>
-<a href="#cross-platform--build-stack"><img src="https://img.shields.io/badge/Platforms-Web_·_Android_·_Windows-18181B?style=for-the-badge&labelColor=09090B" alt="Platforms Tab" /></a>
-<a href="../../releases"><img src="https://img.shields.io/badge/Releases-APK_&_EXE-7F1D1D?style=for-the-badge&labelColor=09090B" alt="Releases Tab" /></a>
+A step-by-step learning journey in multi-channel digital signal processing.
 
-<br /><br />
+> **Experimental Project**  
+> Surround X is an ongoing development project focused on understanding spatial audio and channel routing. Features are implemented iteratively as I learn.
 
-<!-- Animated Red Gloss Glow Glass Panel -->
-<img src="./.github/assets/surround-x-panel.svg" alt="Surround X — Red Gloss Glow Glass Panel · Powered by Google AI Studio &amp; Gemini" width="100%" />
+## 5.1 Surround Audio Logic
 
-</div>
+The core engine handles discrete 5.1 surround channel separation, splitting audio streams into six independent channels:
 
----
+- **FL / FR:** Front Left & Front Right (Stereo Image)
+- **C:** Center (Primary Dialogue/Vocals)
+- **LFE:** Low-Frequency Effects (Subwoofer / Bass)
+- **SL / SR:** Surround Left & Surround Right (Rear Atmosphere)
 
-### Surround X
+## Background Conversion & UX
 
-> I am still learning and building **Surround X** step by step—improving audio DSP clarity, multi-platform packaging, and workflow automation with each update.  
-> **Powered by Google AI Studio & Gemini.**
+Conversion tasks are handled asynchronously to ensure the UI remains responsive. Instead of modal interruptions, the app utilizes:
 
-**Surround X** is a stereo-to-5.1 surround sound studio and audio converter designed for clean 6-channel separation, fast background processing, and cross-platform playback across **Web**, **Android**, and **Windows**.
+- **Smooth Progress Tracking:** Non-blocking background threads for FFmpeg operations.
+- **System Notifications:** Clean top-level status bar alerts upon completion.
 
----
+## Cross-Platform Availability
 
-### 5.1 Surround Channel Separation
+Surround X is built using a unified codebase and deployed across multiple environments:
 
-Surround X splits incoming stereo audio into six discrete, phase-clean channels so vocals, bass, and spatial ambience stay distinct without muddiness or clipping:
+| Platform | Type | Details |
+|----------|------|---------|
+| **Web** | Browser | Standard web deployment |
+| **Android** | Mobile | Capacitor APK build |
+| **Windows** | Desktop | EXE via Capacitor + `--try-supported-channel-layouts` |
 
-| Channel | Role in 5.1 Mix | Signal Routing |
-| :--- | :--- | :--- |
-| **FL / FR** | Front Left & Front Right | Wide stereo front soundstage with preserved imaging |
-| **C** | Center | Dialogue and primary vocal focus anchored cleanly to center |
-| **LFE** | Subwoofer (Low-Frequency Effects) | Smoothly low-pass filtered bass routed without heavy surround bleed |
-| **SL / SR** | Surround Left & Surround Right | Ambient and spatial side/difference cues with controlled delay & levels |
+Windows builds use `--try-supported-channel-layouts` to bypass standard stereo limitations and output true multi-channel audio.
 
-- Supports **AC3**, **DTS**, **FLAC**, and **8D Spatial** audio export formats alongside an interactive 6-channel acoustic stage monitor.
+## Technical Stack
 
----
+- **Frontend:** TypeScript
+- **Audio Engine:** Web Audio API & DSP Libraries
+- **Transcoding:** FFmpeg (WebAssembly & Native Versions)
+- **Automation:** GitHub Actions Releases (CI/CD)
 
-### Fast Conversion & Status Bar Notifications
+## Multi-Channel Configuration Notes
 
-- **High-Throughput Processing**: Optimized Web Worker DSP batching, precomputed channel coefficients, and FFmpeg WASM encoding keep large media conversions smooth without freezing the interface, with clean cancellation support.
-- **Top System Status Bar Notifications Only**: Progress updates (silent) and single completion alerts are routed directly to the OS / system status notification bar instead of cluttering the app UI with banners or toasts.
-- **Reliable Export & Save**: Direct file download handling with clean MIME types, filenames, and fallback save/share actions for mobile browsers and Android WebView.
+Achieving true surround output requires specific hardware/software alignment:
 
----
+- **Software Routing:** Live multi-channel routing requires drivers that support multi-channel PCM.
+- **Hardware Compatibility:** Note the difference between compressed bitstreaming (AC-3/DTS over Optical/SPDIF) versus live uncompressed multi-channel PCM.
+- **OS Settings:** Ensure your OS speaker configuration is set to "5.1 Surround" before launching the application.
 
-### Cross-Platform & Build Stack
+## Build Credits
 
-| Platform | Runtime & Packaging | Key Audio & System Notes |
-| :--- | :--- | :--- |
-| **Web** | React + Vite + TypeScript | Web Audio API 6-channel discrete routing, DSP Workers, FFmpeg WASM |
-| **Android** | Capacitor + Gradle (`.apk`) | Mobile WebView download support & native notification bar integration |
-| **Windows** | Electron (`.exe` NSIS & Portable) | Appends `--try-supported-channel-layouts` before app ready for hardware multi-channel audio output |
+This project is powered by **Google AI Studio** & **Gemini**.
 
-- **Core Stack**: TypeScript, React, Tailwind CSS, Web Audio / DSP, FFmpeg (`@ffmpeg/ffmpeg`), Capacitor, and Electron.
-- **Automated Releases**: Every push to `main` runs **GitHub Actions Releases** (`.github/workflows/release-builds.yml`) to compile, test, package both the **Android APK** and **Windows EXE**, and publish them automatically.
-- **Built With**: **Powered by Google AI Studio & Gemini**, credited for development assistance, architecture iteration, and build guidance throughout this learning journey.
+Architecture, DSP logic implementations, and automated workflows were developed in collaboration with Google's generative AI models.
 
 ---
 
-<div align="center">
-  <sub><a href="../../releases">Surround X Download</a></sub>
-</div>
+[📥 Surround X Download](../../releases)
