@@ -780,11 +780,11 @@ export function ConverterStudio({
                   Instant streaming playback · Memory-safe 15 MB–250 MB+ WASM conversion
                 </p>
 
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="hardware-cta-primary inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
+                    className="hardware-cta-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
                   >
                     <FileAudio className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Select Audio File</span>
@@ -794,7 +794,7 @@ export function ConverterStudio({
                     type="button"
                     onClick={() => void handleLoadDemoTrack()}
                     disabled={isConverting}
-                    className="hardware-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-cyan-100 hover:text-white cursor-pointer whitespace-nowrap"
+                    className="hardware-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs font-medium text-cyan-100 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#00F0FF]" aria-hidden="true" />
                     <span>Use Demo Stereo WAV</span>
@@ -805,20 +805,20 @@ export function ConverterStudio({
               {/* Loaded Track Details & Live Stage Audition */}
               {trackMeta ? (
                 <div className="glass-subpanel rounded-xl p-4 flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <p
                         className="text-sm font-semibold text-white truncate"
                         title={trackMeta.name}
                       >
                         {trackMeta.name}
                       </p>
-                      <p className="text-xs font-mono text-slate-300/85 mt-0.5 tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span>{formatFileSize(trackMeta.sizeBytes)}</span>
-                        <span className="text-cyan-400/60" aria-hidden="true">·</span>
-                        <span>{trackMeta.sampleRate.toLocaleString()} Hz</span>
-                        <span className="text-cyan-400/60" aria-hidden="true">·</span>
-                        <span>
+                      <p className="text-[11px] sm:text-xs font-mono text-slate-300/85 mt-1 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span className="whitespace-nowrap">{formatFileSize(trackMeta.sizeBytes)}</span>
+                        <span className="text-cyan-400/50" aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">{trackMeta.sampleRate.toLocaleString()} Hz</span>
+                        <span className="text-cyan-400/50" aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">
                           {trackMeta.sourceChannels === 1
                             ? 'Mono'
                             : trackMeta.sourceChannels === 2
@@ -833,7 +833,7 @@ export function ConverterStudio({
                       onClick={() => void handleTogglePlayback()}
                       disabled={isLoadingTrack}
                       aria-label={isPlaying ? 'Pause stage audition' : 'Play stage audition'}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                         isPlaying
                           ? 'hardware-pill-active-cyan text-white'
                           : 'hardware-btn text-cyan-100 hover:text-white'
@@ -949,7 +949,7 @@ export function ConverterStudio({
                         disabled={isConverting}
                         aria-pressed={selected}
                         data-testid={`format-btn-${opt.value}`}
-                        className={`py-2 px-1.5 rounded-lg text-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                        className={`py-2 px-1.5 rounded-lg text-center transition-all cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                           selected
                             ? is8dOpt
                               ? 'hardware-pill-active-violet text-white'
@@ -976,7 +976,7 @@ export function ConverterStudio({
                     <span className="block text-xs font-medium text-slate-200 mb-2">
                       8D Audio Container
                     </span>
-                    <div className="hardware-pill-track grid grid-cols-2 gap-2 p-1 rounded-xl">
+                    <div className="hardware-pill-track grid grid-cols-2 gap-1.5 p-1 rounded-xl">
                       {SPATIAL_CONTAINER_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
@@ -985,7 +985,7 @@ export function ConverterStudio({
                           disabled={isConverting}
                           aria-pressed={spatialContainer === opt.value}
                           data-testid={`container-btn-${opt.value}`}
-                          className={`py-2 px-2 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                          className={`py-2 px-2 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                             spatialContainer === opt.value
                               ? 'hardware-pill-active-cyan text-white'
                               : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.03]'
@@ -1002,7 +1002,7 @@ export function ConverterStudio({
                     <span className="block text-xs font-medium text-slate-200 mb-2">
                       360° Rotation Speed
                     </span>
-                    <div className="hardware-pill-track grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-xl">
+                    <div className="hardware-pill-track grid grid-cols-3 gap-1.5 p-1 rounded-xl">
                       {ORBIT_SPEED_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
@@ -1010,7 +1010,7 @@ export function ConverterStudio({
                           onClick={() => setOrbitPeriodSec(opt.value)}
                           disabled={isConverting}
                           aria-pressed={orbitPeriodSec === opt.value}
-                          className={`py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-mono font-medium transition-all cursor-pointer min-w-0 truncate focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                          className={`py-2 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono font-medium transition-all cursor-pointer min-w-0 truncate disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                             orbitPeriodSec === opt.value
                               ? 'hardware-pill-active-violet text-white'
                               : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.03]'
@@ -1038,7 +1038,7 @@ export function ConverterStudio({
                       <span className="block text-xs font-medium text-slate-200 mb-2">
                         Target AC3 Bitrate
                       </span>
-                      <div className="hardware-pill-track grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-xl">
+                      <div className="hardware-pill-track grid grid-cols-3 gap-1.5 p-1 rounded-xl">
                         {BITRATE_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
@@ -1046,7 +1046,7 @@ export function ConverterStudio({
                             onClick={() => setBitrateKbps(opt.value)}
                             disabled={isConverting}
                             aria-pressed={bitrateKbps === opt.value}
-                            className={`py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-mono font-medium transition-all cursor-pointer min-w-0 truncate focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                            className={`py-2 px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-mono font-medium transition-all cursor-pointer min-w-0 truncate disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                               bitrateKbps === opt.value
                                 ? 'hardware-pill-active-cyan text-white'
                                 : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.03]'
@@ -1064,7 +1064,7 @@ export function ConverterStudio({
                     <span className="block text-xs font-medium text-slate-200 mb-2">
                       Spatial Upmix Matrix
                     </span>
-                    <div className="hardware-pill-track grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-xl">
+                    <div className="hardware-pill-track grid grid-cols-3 gap-1.5 p-1 rounded-xl">
                       {UPMIX_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
@@ -1072,7 +1072,7 @@ export function ConverterStudio({
                           onClick={() => setUpmixProfile(opt.value)}
                           disabled={isConverting}
                           aria-pressed={upmixProfile === opt.value}
-                          className={`py-2 px-1 sm:px-2 rounded-lg text-[10px] sm:text-xs font-medium transition-all cursor-pointer min-w-0 truncate focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+                          className={`py-2 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-xs font-medium transition-all cursor-pointer min-w-0 truncate disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                             upmixProfile === opt.value
                               ? 'hardware-pill-active-emerald text-white'
                               : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.03]'
@@ -1123,31 +1123,33 @@ export function ConverterStudio({
                       orbitPeriodSec={orbitPeriodSec}
                     />
                   )}
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-cyan-100 font-medium min-w-0 truncate">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 text-xs">
+                    <span className="text-cyan-100 font-medium leading-snug">
                       {PHASE_LABELS[phase]}
                     </span>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                       <span
                         className="font-mono tabular-nums text-[11px] text-slate-300"
                         data-testid="conversion-telemetry"
                       >
                         {progressTelemetry.elapsedLabel} · {progressTelemetry.etaLabel}
                       </span>
-                      <span className="font-mono tabular-nums text-cyan-300 font-semibold">
-                        {progressPct}%
-                      </span>
-                      {isConverting && (
-                        <button
-                          type="button"
-                          onClick={handleCancelConversion}
-                          aria-label="Cancel audio conversion"
-                          data-testid="cancel-conversion-btn"
-                          className="hardware-btn px-2 py-1 rounded-md text-[11px] font-medium text-rose-200 hover:text-white hover:border-rose-400/50 cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono tabular-nums text-cyan-300 font-semibold">
+                          {progressPct}%
+                        </span>
+                        {isConverting && (
+                          <button
+                            type="button"
+                            onClick={handleCancelConversion}
+                            aria-label="Cancel audio conversion"
+                            data-testid="cancel-conversion-btn"
+                            className="hardware-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-rose-200 hover:text-white hover:border-rose-400/50 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="h-2 w-full rounded-full bg-slate-900 overflow-hidden">
@@ -1219,14 +1221,14 @@ export function ConverterStudio({
                       <p className="text-sm font-semibold text-white truncate">
                         {conversionResult.outputFilename}
                       </p>
-                      <p className="text-xs font-mono text-emerald-200/85 mt-0.5 tabular-nums flex flex-wrap items-center gap-x-2">
-                        <span>{formatFileSize(conversionResult.sizeBytes)}</span>
-                        <span className="text-cyan-400/60" aria-hidden="true">·</span>
-                        <span>{conversionResult.codecLabel}</span>
-                        <span className="text-cyan-400/60" aria-hidden="true">·</span>
-                        <span>48,000 Hz</span>
-                        <span className="text-cyan-400/60" aria-hidden="true">·</span>
-                        <span>
+                      <p className="text-[11px] sm:text-xs font-mono text-emerald-200/85 mt-1 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span className="whitespace-nowrap">{formatFileSize(conversionResult.sizeBytes)}</span>
+                        <span className="text-cyan-400/50" aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">{conversionResult.codecLabel}</span>
+                        <span className="text-cyan-400/50" aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">48,000 Hz</span>
+                        <span className="text-cyan-400/50" aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">
                           {conversionResult.format === '8d-spatial'
                             ? '360° 8D Binaural'
                             : '5.1 Discrete'}
@@ -1309,7 +1311,7 @@ export function ConverterStudio({
                       onClick={handleManualDownload}
                       disabled={downloadStatus?.state === 'saving'}
                       data-testid="download-file-btn"
-                      className="hardware-cta-primary w-full py-2.5 px-4 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                      className="hardware-cta-primary w-full py-2.5 px-4 min-h-[40px] rounded-lg font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-cyan-300"
                     >
                       <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Download File</span>
@@ -1338,7 +1340,7 @@ export function ConverterStudio({
                             type="button"
                             onClick={() => void handleShareFallback()}
                             data-testid="share-file-btn"
-                            className="hardware-btn py-2 px-3 rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300"
+                            className="hardware-btn py-2 px-3 min-h-[38px] rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300"
                           >
                             <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Share / Save</span>
@@ -1349,7 +1351,7 @@ export function ConverterStudio({
                               type="button"
                               onClick={() => void handleOpenNativeFallback()}
                               data-testid="open-file-btn"
-                              className="hardware-btn py-2 px-3 rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300"
+                              className="hardware-btn py-2 px-3 min-h-[38px] rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300"
                             >
                               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Open File</span>
@@ -1360,7 +1362,7 @@ export function ConverterStudio({
                               target="_blank"
                               rel="noopener noreferrer"
                               data-testid="open-file-link"
-                              className="hardware-btn py-2 px-3 rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                              className="hardware-btn py-2 px-3 min-h-[38px] rounded-lg text-[11px] font-medium text-cyan-100 hover:text-white flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-cyan-300"
                             >
                               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Open File</span>

@@ -44,7 +44,7 @@ export function Spatial8DRadar({
       {/* Spinning Circular 8D Azimuth Radar */}
       <div
         className={`relative shrink-0 flex items-center justify-center ${
-          compact ? 'w-14 h-14' : 'w-20 h-20'
+          compact ? 'w-14 h-14' : 'w-16 h-16 sm:w-20 sm:h-20'
         }`}
       >
         <svg
@@ -138,10 +138,10 @@ export function Spatial8DRadar({
 
       {/* Live 8D Spatial Readout */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-white tracking-tight truncate">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <span className="text-xs font-semibold text-white tracking-tight leading-snug">
             {isConverting
-              ? '360° Binaural Rotation Active'
+              ? '360° Binaural Rotation'
               : active
                 ? 'Live 8D Orbital Preview'
                 : '8D Binaural Spatializer'}

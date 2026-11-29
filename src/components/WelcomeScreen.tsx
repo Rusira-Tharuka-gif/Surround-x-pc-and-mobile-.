@@ -115,7 +115,7 @@ export function WelcomeScreen({ onEnterStudio, onLaunchWithDemo }: WelcomeScreen
         <div className="w-full max-w-3xl flex flex-col gap-4">
           <section
             aria-label="Surround X Welcome"
-            className="glass-panel rounded-2xl px-6 py-8 sm:px-10 sm:py-11 text-center"
+            className="glass-panel rounded-2xl px-5 py-7 sm:px-10 sm:py-11 text-center"
           >
             <p className="font-mono text-xs sm:text-sm font-medium tracking-[0.16em] text-cyan-300 mb-3">
               Spatial Audio Studio
@@ -133,7 +133,7 @@ export function WelcomeScreen({ onEnterStudio, onLaunchWithDemo }: WelcomeScreen
               <button
                 type="button"
                 onClick={() => handleAction(onEnterStudio)}
-                className="hardware-cta-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-sm active:scale-[0.99] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="hardware-cta-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-xl font-semibold text-sm active:scale-[0.99] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 <span>Enter Studio</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function WelcomeScreen({ onEnterStudio, onLaunchWithDemo }: WelcomeScreen
               <button
                 type="button"
                 onClick={() => handleAction(onLaunchWithDemo)}
-                className="hardware-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-cyan-100 font-semibold text-sm hover:text-white active:scale-[0.99] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="hardware-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl text-cyan-100 font-semibold text-sm hover:text-white active:scale-[0.99] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 <Play className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
                 <span>Launch with Demo Track</span>
@@ -155,7 +155,10 @@ export function WelcomeScreen({ onEnterStudio, onLaunchWithDemo }: WelcomeScreen
             {CAPABILITIES.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="glass-subpanel rounded-xl p-4 text-left">
+                <div
+                  key={item.title}
+                  className="glass-subpanel rounded-xl p-4 text-left transition-colors hover:border-cyan-400/35"
+                >
                   <div className="flex items-center gap-2 mb-1.5">
                     <Icon className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
                     <h2 className="font-display text-sm font-semibold text-white">

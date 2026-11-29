@@ -405,6 +405,16 @@ export function GlowingWaveVisualizer({
   }, [liveLevelsRef]);
 
   const statusLabel = MODE_STATUS_LABELS[activityMode] ?? 'STANDBY';
+  const compactStatusLabel =
+    activityMode === 'playing'
+      ? 'LIVE DSP'
+      : activityMode === 'converting'
+        ? '5.1 ENCODE'
+        : activityMode === 'sweeping'
+          ? 'SWEEPING'
+          : activityMode === 'loaded'
+            ? 'TRACK READY'
+            : 'STANDBY';
   const isPulseActive = activityMode === 'playing' || activityMode === 'converting' || activityMode === 'sweeping';
 
   return (
@@ -415,32 +425,26 @@ export function GlowingWaveVisualizer({
       aria-hidden="true"
     >
       {/* Precision Studio Telemetry Header */}
-      <div className="flex items-center justify-between px-2.5 sm:px-3 pt-1.5 pb-1 text-[10px] font-mono tracking-wider select-none border-b border-cyan-400/10 min-w-0">
-        <div className="flex items-center gap-1.5 text-cyan-300/85 min-w-0 shrink">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 py-1.5 text-[10px] font-mono tracking-wider select-none border-b border-cyan-400/10 min-w-0">
+        <div className="flex items-center gap-1.5 text-cyan-300/85 min-w-0">
           <span
             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
               isPulseActive ? 'bg-[#00F0FF] shadow-[0_0_8px_#00F0FF] animate-pulse' : 'bg-slate-600'
             }`}
           />
-          <span className="font-semibold text-slate-200 truncate">SPECTRUM ANALYZER</span>
+          <span className="font-semibold text-slate-200 whitespace-nowrap">SPECTRUM ANALYZER</span>
           <span className="text-slate-600 hidden md:inline">·</span>
-          <span className="text-slate-400 hidden md:inline">64-BAND LOG</span>
+          <span className="text-slate-400 hidden md:inline whitespace-nowrap">64-BAND LOG</span>
         </div>
 
         <div className="flex items-center gap-1.5 text-slate-400 shrink-0">
           <span
-            className={`text-[9.5px] sm:text-[10px] font-semibold tracking-wider ${
+            className={`text-[9.5px] sm:text-[10px] font-semibold tracking-wider whitespace-nowrap ${
               isPulseActive ? 'text-[#00F0FF]' : 'text-slate-400'
             }`}
           >
-            {activityMode === 'playing' ? (
-              <>
-                <span className="sm:hidden">LIVE DSP</span>
-                <span className="hidden sm:inline">LIVE SPECTRUM · REAL-TIME DSP</span>
-              </>
-            ) : (
-              statusLabel
-            )}
+            <span className="sm:hidden">{compactStatusLabel}</span>
+            <span className="hidden sm:inline">{statusLabel}</span>
           </span>
         </div>
       </div>
@@ -454,12 +458,12 @@ export function GlowingWaveVisualizer({
       </div>
 
       {/* Logarithmic Frequency Range Anchor Bar */}
-      <div className="flex items-center justify-between px-3 py-1 text-[9px] font-mono text-slate-500 border-t border-cyan-400/10 bg-[#040609]/70 select-none">
-        <span className="text-cyan-400/80 font-medium">30 Hz · SUB</span>
-        <span className="text-sky-400/70 hidden xs:inline">120 Hz · BASS</span>
-        <span className="text-sky-300/80 font-medium">1 kHz · MID</span>
-        <span className="text-violet-400/70 hidden xs:inline">4 kHz · PRESENCE</span>
-        <span className="text-purple-400/80 font-medium">16 kHz · AIR</span>
+      <div className="flex items-center justify-between gap-2 px-3 py-1 text-[9px] font-mono text-slate-500 border-t border-cyan-400/10 bg-[#040609]/70 select-none">
+        <span className="text-cyan-400/80 font-medium whitespace-nowrap">30 Hz · SUB</span>
+        <span className="text-sky-400/70 hidden sm:inline whitespace-nowrap">120 Hz · BASS</span>
+        <span className="text-sky-300/80 font-medium whitespace-nowrap">1 kHz · MID</span>
+        <span className="text-violet-400/70 hidden sm:inline whitespace-nowrap">4 kHz · PRESENCE</span>
+        <span className="text-purple-400/80 font-medium whitespace-nowrap">16 kHz · AIR</span>
       </div>
     </div>
   );
