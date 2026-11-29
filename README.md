@@ -1,137 +1,93 @@
 <div align="center">
 
-<!-- README Tab Bar -->
-<table width="100%">
-  <tr>
-    <td align="left">
-      <code>📄 README.md</code> &nbsp;•&nbsp; <code>Surround X</code> &nbsp;•&nbsp; <code>5.1 Audio Studio</code>
-    </td>
-    <td align="right">
-      <code>● LIVE BUILD</code>
-    </td>
-  </tr>
-</table>
-
-<!-- Animated Red Gloss Glow Glass Panel -->
-<svg width="100%" height="230" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+<svg width="100%" height="215" viewBox="0 0 800 215" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <style>
-      .glass-bg {
-        fill: url(#redGlassGrad);
-        stroke: url(#redBorderGrad);
-        stroke-width: 2;
-        animation: pulseGlow 3s ease-in-out infinite;
-      }
-      .gloss-sweep {
-        fill: url(#glossHighlight);
-        opacity: 0.35;
-        animation: sweepGloss 4.5s ease-in-out infinite;
-      }
-      .title-text {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 28px;
-        font-weight: 800;
-        fill: #ffffff;
-        letter-spacing: 0.5px;
-      }
-      .sub-text {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 13.5px;
-        fill: #fecaca;
-      }
-      .badge-text {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 11.5px;
-        font-weight: 700;
-        fill: #ffe4e6;
-      }
-      .bar1 { animation: eq1 1.1s ease-in-out infinite; transform-origin: center bottom; }
-      .bar2 { animation: eq2 0.85s ease-in-out infinite; transform-origin: center bottom; }
-      .bar3 { animation: eq3 1.25s ease-in-out infinite; transform-origin: center bottom; }
-      .bar4 { animation: eq4 0.95s ease-in-out infinite; transform-origin: center bottom; }
-      .bar5 { animation: eq5 1.15s ease-in-out infinite; transform-origin: center bottom; }
-      .bar6 { animation: eq6 0.9s ease-in-out infinite; transform-origin: center bottom; }
-
-      @keyframes pulseGlow {
-        0%, 100% { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.35)); }
-        50% { filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.65)); }
-      }
-      @keyframes sweepGloss {
-        0% { transform: translateX(-420px) skewX(-18deg); }
-        55%, 100% { transform: translateX(920px) skewX(-18deg); }
-      }
-      @keyframes eq1 { 0%, 100% { height: 14px; y: 156px; } 50% { height: 38px; y: 132px; } }
-      @keyframes eq2 { 0%, 100% { height: 32px; y: 138px; } 50% { height: 12px; y: 158px; } }
-      @keyframes eq3 { 0%, 100% { height: 18px; y: 152px; } 50% { height: 42px; y: 128px; } }
-      @keyframes eq4 { 0%, 100% { height: 36px; y: 134px; } 50% { height: 15px; y: 155px; } }
-      @keyframes eq5 { 0%, 100% { height: 20px; y: 150px; } 50% { height: 36px; y: 134px; } }
-      @keyframes eq6 { 0%, 100% { height: 28px; y: 142px; } 50% { height: 12px; y: 158px; } }
-    </style>
-
-    <linearGradient id="redGlassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#450a0a" stop-opacity="0.92"/>
-      <stop offset="50%" stop-color="#7f1d1d" stop-opacity="0.78"/>
-      <stop offset="100%" stop-color="#2a0608" stop-opacity="0.95"/>
+    <linearGradient id="redTabBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#450a0a"/>
+      <stop offset="55%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#2a0507"/>
     </linearGradient>
 
-    <linearGradient id="redBorderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#fb7185"/>
+    <linearGradient id="redGlowBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff4d6d"/>
       <stop offset="50%" stop-color="#ef4444"/>
-      <stop offset="100%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#ff758f"/>
     </linearGradient>
 
-    <linearGradient id="glossHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
     </linearGradient>
 
-    <clipPath id="panelClip">
-      <rect x="20" y="14" width="760" height="202" rx="20"/>
+    <clipPath id="tabClip">
+      <rect x="16" y="12" width="768" height="190" rx="18"/>
     </clipPath>
   </defs>
 
-  <!-- Outer Glass Panel -->
-  <rect class="glass-bg" x="20" y="14" width="760" height="202" rx="20"/>
+  <!-- Outer Red Gloss Glow Tab -->
+  <rect x="16" y="12" width="768" height="190" rx="18" fill="url(#redTabBg)" stroke="url(#redGlowBorder)" stroke-width="2.5">
+    <animate attributeName="stroke-opacity" values="0.65;1;0.65" dur="2.6s" repeatCount="indefinite"/>
+  </rect>
 
-  <!-- Top Gloss Reflection Strip -->
-  <g clip-path="url(#panelClip)">
-    <rect x="24" y="16" width="752" height="58" rx="18" fill="url(#glossHighlight)" opacity="0.16"/>
-    <!-- Animated Gloss Light Sweep -->
-    <rect class="gloss-sweep" x="0" y="0" width="130" height="260"/>
+  <!-- Glass Gloss Layer & Animated Sweep -->
+  <g clip-path="url(#tabClip)">
+    <rect x="16" y="12" width="768" height="54" fill="url(#glassGloss)" opacity="0.22"/>
+
+    <rect x="-140" y="0" width="110" height="220" fill="#ffffff" opacity="0.14" transform="skewX(-18)">
+      <animate attributeName="x" values="-180;920;-180" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
   </g>
 
-  <!-- Title & Subtitle -->
-  <text x="52" y="64" class="title-text">Surround X</text>
-  <text x="52" y="90" class="sub-text">Still learning &amp; building • 5.1 Surround Sound Upmixer &amp; Audio Converter</text>
-  <text x="52" y="112" class="sub-text">Crafted with Gemini &amp; Google AI Studio</text>
+  <!-- Tab Header Pill -->
+  <rect x="44" y="28" width="128" height="24" rx="12" fill="#450a0a" stroke="#fb7185" stroke-width="1"/>
+  <circle cx="58" cy="40" r="4" fill="#fb7185">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="69" y="44" fill="#ffe4e6" font-family="monospace" font-size="11" font-weight="bold">README TAB</text>
 
-  <!-- Animated 6-Channel Red Equalizer -->
-  <g fill="#fb7185">
-    <rect class="bar1" x="52" y="140" width="9" height="30" rx="4"/>
-    <rect class="bar2" x="68" y="135" width="9" height="35" rx="4" fill="#f87171"/>
-    <rect class="bar3" x="84" y="130" width="9" height="40" rx="4" fill="#fda4af"/>
-    <rect class="bar4" x="100" y="136" width="9" height="34" rx="4" fill="#ef4444"/>
-    <rect class="bar5" x="116" y="142" width="9" height="28" rx="4" fill="#f87171"/>
-    <rect class="bar6" x="132" y="145" width="9" height="25" rx="4" fill="#fb7185"/>
-  </g>
+  <!-- Title & Learning Subtitle -->
+  <text x="44" y="82" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">Surround X</text>
+  <text x="44" y="106" fill="#fecdd3" font-family="sans-serif" font-size="13">Learning &amp; building 5.1 surround sound • Created with Gemini &amp; Google AI Studio</text>
 
-  <!-- Channel & Platform Pills -->
-  <rect x="165" y="142" width="185" height="28" rx="14" fill="#991b1b" fill-opacity="0.65" stroke="#fb7185" stroke-opacity="0.6"/>
-  <text x="257.5" y="160" text-anchor="middle" class="badge-text">FL · FR · C · LFE · SL · SR</text>
+  <!-- Animated Red Equalizer Bars -->
+  <rect x="44" y="132" width="8" height="36" rx="4" fill="#fda4af">
+    <animate attributeName="height" values="12;38;16;32;12" dur="1.1s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="156;130;152;136;156" dur="1.1s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="58" y="128" width="8" height="40" rx="4" fill="#fb7185">
+    <animate attributeName="height" values="34;14;40;18;34" dur="0.9s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="134;154;128;150;134" dur="0.9s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="72" y="134" width="8" height="34" rx="4" fill="#f43f5e">
+    <animate attributeName="height" values="16;40;12;36;16" dur="1.25s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="152;128;156;132;152" dur="1.25s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="86" y="130" width="8" height="38" rx="4" fill="#fda4af">
+    <animate attributeName="height" values="30;12;36;16;30" dur="1.0s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="138;156;132;152;138" dur="1.0s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="100" y="136" width="8" height="32" rx="4" fill="#fb7185">
+    <animate attributeName="height" values="14;34;18;38;14" dur="1.15s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="154;134;150;128;154" dur="1.15s" repeatCount="indefinite"/>
+  </rect>
 
-  <rect x="364" y="142" width="175" height="28" rx="14" fill="#991b1b" fill-opacity="0.65" stroke="#fb7185" stroke-opacity="0.6"/>
-  <text x="451.5" y="160" text-anchor="middle" class="badge-text">Web · Android · Windows</text>
+  <!-- Channels & Platforms Tag inside Red Tab -->
+  <rect x="124" y="136" width="215" height="28" rx="14" fill="#2a0507" stroke="#fb7185" stroke-width="1"/>
+  <text x="231.5" y="154" text-anchor="middle" fill="#ffe4e6" font-family="monospace" font-size="11.5" font-weight="bold">FL · FR · C · LFE · SL · SR</text>
 
-  <rect x="553" y="142" width="195" height="28" rx="14" fill="#991b1b" fill-opacity="0.65" stroke="#fb7185" stroke-opacity="0.6"/>
-  <text x="650.5" y="160" text-anchor="middle" class="badge-text">Gemini + AI Studio</text>
+  <rect x="352" y="136" width="215" height="28" rx="14" fill="#2a0507" stroke="#fb7185" stroke-width="1"/>
+  <text x="459.5" y="154" text-anchor="middle" fill="#ffe4e6" font-family="monospace" font-size="11.5" font-weight="bold">Web · Android · Windows</text>
 </svg>
+
+[![Gemini](https://img.shields.io/badge/Built%20With-Gemini-991b1b?style=for-the-badge)](../../releases)
+[![Google AI Studio](https://img.shields.io/badge/Powered%20By-Google%20AI%20Studio-7f1d1d?style=for-the-badge)](../../releases)
 
 </div>
 
 ---
 
-### About This Build
-I am still learning step by step and building hands-on audio & software projects. **Surround X** is my personal build for **5.1 channel separation**, fast background conversion, top status bar completion alerts, and automated cross-platform releases.
+### About
+I am currently learning and experimenting with audio processing, cross-platform apps, and UI builds. **Surround X** is a personal project exploring **5.1 channel separation**, background conversion, top status bar notifications, and automated builds.
 
 ### Built With
 * **Gemini** & **Google AI Studio**
