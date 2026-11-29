@@ -350,6 +350,9 @@ async function createMainWindow() {
   await mainWindow.loadURL(startUrl);
 }
 
+// Enable multi-channel (5.1 / 7.1) Web Audio hardware output on Windows/Chromium before app ready
+app.commandLine.appendSwitch('try-supported-channel-layouts');
+
 app.setName('Surround X');
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.surroundx.studio');
